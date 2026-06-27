@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Post Job - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .post-container {
+        max-width: 600px;
+        margin: 40px auto;
+    }
+
+    .post-card {
+        background: white;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    }
+
+    .post-card h2 {
+        margin-bottom: 30px;
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="post-container">
+    <div class="post-card">
+        <h2>📝 Post a Job</h2>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>{{ form.title.label }}</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.title.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.description.label }}</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.description.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.company.label }}</label>
+                {{ form.company }}
+                {% if form.company.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.company.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.location.label }}</label>
+                {{ form.location }}
+                {% if form.location.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.location.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.salary_min.label }}</label>
+                {{ form.salary_min }}
+                {% if form.salary_min.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.salary_min.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.salary_max.label }}</label>
+                {{ form.salary_max }}
+                {% if form.salary_max.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.salary_max.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.experience_required.label }}</label>
+                {{ form.experience_required }}
+                <small>Minimum years of experience</small>
+                {% if form.experience_required.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.experience_required.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.required_skills.label }}</label>
+                <div style="border: 1px solid #ddd; padding: 15px; border-radius: 4px; max-height: 300px; overflow-y: auto;">
+                    {{ form.required_skills }}
+                </div>
+                {% if form.required_skills.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.required_skills.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%;">Post Job</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

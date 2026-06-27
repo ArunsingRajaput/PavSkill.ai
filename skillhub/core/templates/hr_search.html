@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Search Jobs - HR Dashboard{% endblock %}
+
+{% block custom_css %}
+<style>
+    .search-container {
+        background: white;
+        border-radius: 18px;
+        padding: 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .search-form {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .search-form input {
+        flex: 1;
+        min-width: 250px;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+
+    .search-form button {
+        padding: 12px 24px;
+        background: #10b981;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .search-form button:hover {
+        background: #059669;
+    }
+
+    .results-section {
+        background: white;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .result-item {
+        padding: 16px;
+        border-bottom: 1px solid #eef1f8;
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 16px;
+    }
+
+    .result-item:last-child {
+        border-bottom: none;
+    }
+
+    .result-info {
+        flex: 1;
+    }
+
+    .result-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #24335b;
+        margin-bottom: 6px;
+    }
+
+    .result-meta {
+        color: #5f6d8a;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .result-actions a {
+        display: inline-block;
+        padding: 8px 16px;
+        background: #10b981;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-weight: 500;
+        font-size: 13px;
+    }
+
+    .result-actions a:hover {
+        background: #059669;
+    }
+
+    .no-results {
+        text-align: center;
+        padding: 32px;
+        color: #5f6d8a;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>Search Jobs</h2>
+        <p>Search for job postings by title</p>
+    </div>
+</div>
+
+<div class="search-container">
+    <form method="get" action="{% url 'hr_search' %}" class="search-form">
+        <input 
+            type="text" 
+            name="q" 
+            placeholder="Search by job title..." 
+            value="{{ query }}"
+            required
+        >
+        <button type="submit">🔍 Search</button>
+    </form>
+</div>
+
+<div class="results-section">
+    {% if query %}
+        <h3 style="margin-bottom: 16px; color: #333;">
+            Search Results for "{{ query }}" ({{ jobs|length }} found)
+        </h3>
+    {% endif %}
+
+    {% if jobs %}
+        {% for job in jobs %}
+            <div class="result-item">
+                <div class="result-info">
+                    <div class="result-title">{{ job.title }}</div>
+                    <div class="result-meta">
+                        {{ job.company }} • {{ job.location }} • 
+                        {% if job.salary_min and job.salary_max %}
+                            ₹{{ job.salary_min|floatformat:0 }} - ₹{{ job.salary_max|floatformat:0 }}
+                        {% else %}
+                            Competitive
+                        {% endif %}
+                    </div>
+                    <div class="result-meta">
+                        📅 Posted: {{ job.created_at|date:"M d, Y" }} • 
+                        👤 Requires: {{ job.experience_required }} years
+                    </div>
+                    {% if job.required_skills.all %}
+                        <div style="margin-top: 8px;">
+                            {% for skill in job.required_skills.all|slice:":5" %}
+                                <span style="display: inline-block; background: #e5e7eb; color: #333; padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-right: 4px;">{{ skill.name }}</span>
+                            {% endfor %}
+                            {% if job.required_skills.count > 5 %}
+                                <span style="display: inline-block; background: #e5e7eb; color: #333; padding: 4px 8px; border-radius: 4px; font-size: 12px;">+{{ job.required_skills.count|add:"-5" }} more</span>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="result-actions">
+                    <a href="{% url 'job_detail' job.id %}">Details →</a>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        {% if query %}
+            <div class="no-results">
+                <p style="font-size: 16px; margin-bottom: 8px;">No jobs found for "{{ query }}"</p>
+                <p style="font-size: 14px;">Try searching with different keywords</p>
+            </div>
+        {% else %}
+            <div class="no-results">
+                <p style="font-size: 16px;">Enter a job title to search</p>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

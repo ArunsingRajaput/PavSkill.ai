@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}All Videos - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .videos-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .filter-form select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="videos-header">
+    <h1>📚 All Videos</h1>
+    <form method="GET" class="filter-form">
+        <select name="skill">
+            <option value="">All Skills</option>
+            {% for skill in skills %}
+                <option value="{{ skill.id }}" {% if skill.id|stringformat:"s" == selected_skill %}selected{% endif %}>
+                    {{ skill.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+</div>
+
+{% if videos %}
+    <div class="grid">
+        {% for video in videos %}
+        <div class="grid-item">
+            <div class="item-header">
+                <h3>{{ video.title }}</h3>
+                <span class="badge badge-success">{{ video.skill.name }}</span>
+            </div>
+            <div class="item-body">
+                <p>{{ video.description|truncatewords:20 }}</p>
+                <p><small>Duration: {{ video.duration }} minutes</small></p>
+                <p><small>By: {% if video.added_by %}{{ video.added_by.user.get_full_name|default:video.added_by.user.username }}{% else %}Admin{% endif %}</small></p>
+                <p><small>Posted: {{ video.created_at|date:"M d, Y" }}</small></p>
+            </div>
+            <div class="item-footer">
+                <a href="{% url 'video_detail' video.id %}" class="btn">Watch Video</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <h3>No videos found</h3>
+        <p>Try selecting a different skill filter</p>
+    </div>
+{% endif %}
+{% endblock %}

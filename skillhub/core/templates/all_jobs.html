@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}All Jobs - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .jobs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .filter-form select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jobs-header">
+    <h1>💼 All Jobs</h1>
+    <form method="GET" class="filter-form">
+        <select name="skill">
+            <option value="">All Skills</option>
+            {% for skill in skills %}
+                <option value="{{ skill.id }}" {% if skill.id|stringformat:"s" == selected_skill %}selected{% endif %}>
+                    {{ skill.name }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+</div>
+
+{% if jobs %}
+    <div class="grid">
+        {% for job in jobs %}
+        <div class="grid-item">
+            <div class="item-header">
+                <h3>{{ job.title }}</h3>
+                <span class="badge badge-success">{{ job.company }}</span>
+            </div>
+            <div class="item-body">
+                <p><strong>Location:</strong> {{ job.location }}</p>
+                {% if job.salary_min and job.salary_max %}
+                    <p><strong>Salary:</strong> ₹{{ job.salary_min|usd_to_inr|floatformat:0 }} - ₹{{ job.salary_max|usd_to_inr|floatformat:0 }}</p>
+                {% endif %}
+                <p><strong>Experience:</strong> {{ job.experience_required }}+ years</p>
+                <p><strong>Skills Required:</strong></p>
+                <div style="display: flex; gap: 5px; flex-wrap: wrap; margin: 10px 0;">
+                    {% for skill in job.required_skills.all %}
+                        <span class="badge">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+                <p><small>Posted: {{ job.created_at|date:"M d, Y" }}</small></p>
+            </div>
+            <div class="item-footer">
+                <a href="{% url 'job_detail' job.id %}" class="btn">Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <h3>No jobs found</h3>
+        <p>Try selecting a different skill filter</p>
+    </div>
+{% endif %}
+{% endblock %}

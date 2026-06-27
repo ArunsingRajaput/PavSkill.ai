@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - PavSkill.ai Job Holder{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <!-- Welcome Header -->
+    <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 40px; border-radius: 8px; margin-bottom: 40px; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">
+        <div style="display: flex; justify-content: space-between; align-items: start; gap: 20px;">
+            <div>
+                <h1 style="margin: 0; font-size: 32px; font-weight: 700;">Welcome back, {{ profile.user.first_name }}! 👋</h1>
+                <p style="margin: 10px 0 0 0; font-size: 16px; opacity: 0.95;">Manage your job postings and explore videos for your team</p>
+            </div>
+            <a href="{% url 'job_holder_manage_jobs' %}" style="padding: 12px 24px; background: rgba(255,255,255,0.2); color: white; border: 2px solid white; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; white-space: nowrap; align-self: start;">📋 Manage Jobs</a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 40px;">
+        <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-size: 24px; font-weight: bold;">{{ my_jobs_count }}</div>
+            <div style="font-size: 14px; opacity: 0.9;">Jobs Posted</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-size: 24px; font-weight: bold;">{{ jobs.count }}</div>
+            <div style="font-size: 14px; opacity: 0.9;">Total Job Openings</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-size: 24px; font-weight: bold;">{{ certificates|length }}</div>
+            <div style="font-size: 14px; opacity: 0.9;">Certificates Earned</div>
+        </div>
+    </div>
+
+    <!-- All Jobs Section -->
+    <div style="margin-bottom: 50px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 28px; color: #333; display: flex; align-items: center;">
+                <span style="font-size: 32px; margin-right: 10px;">💼</span> All Job Postings
+            </h2>
+            <a href="{% url 'all_jobs' %}" style="color: #10b981; text-decoration: none; font-weight: 500;">View All →</a>
+        </div>
+
+        {% if jobs %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                {% for job in jobs %}
+                    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'">
+                        <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 20px; color: white;">
+                            <h3 style="margin: 0; font-size: 18px; font-weight: 700;">{{ job.title }}</h3>
+                            <p style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">{{ job.company }}</p>
+                        </div>
+                        <div style="padding: 15px;">
+                            <div style="margin-bottom: 10px;">
+                                <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">📍 {{ job.location }}</p>
+                                <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">💰 {{ job.salary_range }}</p>
+                                <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">📅 Posted: {{ job.created_at|date:"M d, Y" }}</p>
+                                <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">👤 Posted by: {{ job.posted_by.user.first_name }}</p>
+                            </div>
+                            <p style="margin: 10px 0; color: #333; font-size: 13px; min-height: 30px;">{{ job.description|truncatewords:20 }}</p>
+                            <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;">
+                                {% for skill in job.required_skills.all|slice:":3" %}
+                                    <span style="background: #e5e7eb; color: #333; padding: 3px 8px; border-radius: 4px; font-size: 11px;">{{ skill.name }}</span>
+                                {% endfor %}
+                                {% if job.required_skills.count > 3 %}
+                                    <span style="background: #e5e7eb; color: #333; padding: 3px 8px; border-radius: 4px; font-size: 11px;">+{{ job.required_skills.count|add:'-3' }} more</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'job_detail' job.id %}" style="display: block; padding: 10px; background: #10b981; color: white; text-align: center; border-radius: 4px; text-decoration: none; font-weight: 500; font-size: 14px;">
+                                Details
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="background: #f9fafb; padding: 40px; text-align: center; border-radius: 8px;">
+                <div style="font-size: 48px; margin-bottom: 10px;">💼</div>
+                <p style="color: #666; margin: 0;">No job postings available yet</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- All Videos Section -->
+    <div style="margin-bottom: 50px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-size: 28px; color: #333; display: flex; align-items: center;">
+                <span style="font-size: 32px; margin-right: 10px;">📹</span> Educational Videos
+            </h2>
+            <a href="{% url 'all_videos' %}" style="color: #667eea; text-decoration: none; font-weight: 500;">View All →</a>
+        </div>
+
+        {% if videos %}
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                {% for video in videos %}
+                    <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s; cursor: pointer;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px; text-align: center; color: white;">
+                            <div style="font-size: 48px;">🎥</div>
+                        </div>
+                        <div style="padding: 15px;">
+                            <h3 style="margin: 0 0 10px 0; font-size: 16px; color: #333; font-weight: 600;">{{ video.title }}</h3>
+                            <p style="margin: 0 0 10px 0; color: #666; font-size: 13px; min-height: 30px;">{{ video.description|truncatewords:15 }}</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #999; margin-bottom: 10px;">
+                                <span>⏱️ {{ video.duration }} min</span>
+                                <span>By {{ video.uploaded_by.user.first_name }}</span>
+                            </div>
+                            {% if video.skill %}
+                                <span style="display: inline-block; background: #667eea; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">{{ video.skill.name }}</span>
+                            {% endif %}
+                            <a href="{% url 'video_detail' video.id %}" style="display: block; margin-top: 12px; padding: 10px; background: #667eea; color: white; text-align: center; border-radius: 4px; text-decoration: none; font-weight: 500; transition: background 0.2s;">
+                                Watch Video
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="background: #f9fafb; padding: 40px; text-align: center; border-radius: 8px;">
+                <div style="font-size: 48px; margin-bottom: 10px;">📹</div>
+                <p style="color: #666; margin: 0;">No videos available yet</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

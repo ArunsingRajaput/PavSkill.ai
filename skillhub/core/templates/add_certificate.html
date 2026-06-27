@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Add Certificate - PavSkill.ai{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto; padding: 20px;">
+    <!-- Header -->
+    <div style="margin-bottom: 30px;">
+        <a href="{% url 'job_holder_profile' %}" style="color: #667eea; text-decoration: none; font-weight: 500;">← Back to Profile</a>
+        <h1 style="font-size: 32px; font-weight: bold; color: #333; margin: 10px 0 0 0;">Add Certificate</h1>
+    </div>
+
+    <!-- Form -->
+    <form method="post" enctype="multipart/form-data" style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Certificate Title *</label>
+            {{ form.title }}
+            {% if form.title.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.title.errors }}</span>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Issuing Organization *</label>
+            {{ form.issuer }}
+            {% if form.issuer.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.issuer.errors }}</span>
+            {% endif %}
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Issue Date *</label>
+                {{ form.issue_date }}
+                {% if form.issue_date.errors %}
+                    <span style="color: #dc3545; font-size: 13px;">{{ form.issue_date.errors }}</span>
+                {% endif %}
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Expiry Date (Optional)</label>
+                {{ form.expiry_date }}
+                {% if form.expiry_date.errors %}
+                    <span style="color: #dc3545; font-size: 13px;">{{ form.expiry_date.errors }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Credential URL</label>
+            {{ form.credential_url }}
+            {% if form.credential_url.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.credential_url.errors }}</span>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Certificate File (PDF/Image)</label>
+            {{ form.certificate_file }}
+            {% if form.certificate_file.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.certificate_file.errors }}</span>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Description</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.description.errors }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Submit Button -->
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button type="submit" style="padding: 12px 30px; background: #667eea; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px;">
+                ✓ Add Certificate
+            </button>
+            <a href="{% url 'job_holder_profile' %}" style="padding: 12px 30px; background: #e5e7eb; color: #333; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; text-decoration: none; text-align: center;">
+                ✕ Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="file"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        box-sizing: border-box;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+</style>
+
+{% endblock %}

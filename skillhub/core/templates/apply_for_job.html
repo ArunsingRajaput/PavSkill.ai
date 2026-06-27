@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Apply for Job - {{ job.title }}{% endblock %}
+
+{% block custom_css %}
+<style>
+    .application-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 40px;
+        text-align: center;
+    }
+
+    .job-summary {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .job-title {
+        font-size: 24px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .job-meta {
+        color: #666;
+        margin-bottom: 15px;
+    }
+
+    .job-description {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    .application-form {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 30px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .form-title {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+    }
+
+    .file-input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-input-label {
+        display: block;
+        padding: 10px;
+        border: 2px dashed #ddd;
+        border-radius: 4px;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.3s;
+    }
+
+    .file-input-label:hover {
+        border-color: #667eea;
+    }
+
+    .file-name {
+        margin-top: 5px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .btn {
+        background: #667eea;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 16px;
+        display: inline-block;
+        text-decoration: none;
+        transition: background 0.3s;
+    }
+
+    .btn:hover {
+        background: #5a6fd8;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        margin-left: 10px;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+
+    .button-group {
+        text-align: center;
+        margin-top: 30px;
+    }
+
+    .required {
+        color: #dc3545;
+    }
+
+    .help-text {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="application-header">
+    <h1>Apply for Job</h1>
+    <p>Submit your application for this exciting opportunity</p>
+</div>
+
+<div class="job-summary">
+    <h2 class="job-title">{{ job.title }}</h2>
+    <div class="job-meta">
+        <strong>Company:</strong> {{ job.company }} |
+        <strong>Location:</strong> {{ job.location }} |
+        <strong>Experience Required:</strong> {{ job.experience_required }} years
+        {% load custom_filters %}
+        {% if job.salary_min and job.salary_max %}
+            | <strong>Salary:</strong> ₹{{ job.salary_min|usd_to_inr|floatformat:0 }} - ₹{{ job.salary_max|usd_to_inr|floatformat:0 }}
+        {% endif %}
+    </div>
+    <div class="job-description">
+        <h4>Job Description:</h4>
+        <p>{{ job.description|linebreaks }}</p>
+
+        <h4>Required Skills:</h4>
+        <p>{% for skill in job.required_skills.all %}{{ skill.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    </div>
+</div>
+
+<div class="application-form">
+    <h3 class="form-title">Your Application</h3>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label" for="{{ form.cover_letter.id_for_label }}">
+                Cover Letter <span class="required">*</span>
+            </label>
+            {{ form.cover_letter }}
+            {% if form.cover_letter.errors %}
+                <div class="error">{{ form.cover_letter.errors.0 }}</div>
+            {% endif %}
+            <div class="help-text">Tell us why you're interested in this position and why you're a good fit.</div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="{{ form.resume.id_for_label }}">
+                Resume/CV
+            </label>
+            <div class="file-input-wrapper">
+                <input type="file" name="{{ form.resume.name }}" id="{{ form.resume.id_for_label }}" class="file-input" accept=".pdf,.doc,.docx,.txt">
+                <label for="{{ form.resume.id_for_label }}" class="file-input-label">
+                    📎 Click to upload resume (PDF, DOC, DOCX)
+                    <div id="file-name" class="file-name">No file selected</div>
+                </label>
+            </div>
+            {% if form.resume.errors %}
+                <div class="error">{{ form.resume.errors.0 }}</div>
+            {% endif %}
+            <div class="help-text">Optional but recommended. Accepted formats: PDF, DOC, DOCX</div>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn">Submit Application</button>
+            <a href="{% url 'job_detail' job.id %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.querySelector('.file-input');
+    const fileName = document.getElementById('file-name');
+
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            fileName.textContent = this.files[0].name;
+        } else {
+            fileName.textContent = 'No file selected';
+        }
+    });
+});
+</script>
+{% endblock %}

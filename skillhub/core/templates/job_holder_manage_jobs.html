@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Manage Jobs - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .jobs-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .jobs-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+
+    .jobs-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 28px;
+    }
+
+    .jobs-header-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        background: rgba(255,255,255,0.2);
+        color: white;
+        border: 2px solid white;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        background: rgba(255,255,255,0.3);
+    }
+
+    .btn-primary {
+        background: white;
+        color: #667eea;
+    }
+
+    .btn-primary:hover {
+        background: #f0f0f0;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .stat-number {
+        font-size: 28px;
+        font-weight: bold;
+        color: #667eea;
+    }
+
+    .stat-label {
+        color: #666;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+
+    .jobs-section {
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #667eea;
+    }
+
+    .job-item {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .job-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .job-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .job-company {
+        font-size: 14px;
+        color: #666;
+        margin: 5px 0;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-approved {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-closed {
+        background: #e2e3e5;
+        color: #383d41;
+    }
+
+    .job-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin: 10px 0;
+        font-size: 13px;
+        color: #666;
+    }
+
+    .job-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .job-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .btn-small {
+        padding: 8px 15px;
+        font-size: 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background: #c82333;
+    }
+
+    .btn-view {
+        background: #007bff;
+        color: white;
+    }
+
+    .btn-view:hover {
+        background: #0056b3;
+    }
+
+    .btn-approve {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-approve:hover {
+        background: #218838;
+    }
+
+    .btn-reject {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-reject:hover {
+        background: #c82333;
+    }
+
+    .empty-section {
+        background: #f9f9f9;
+        padding: 30px;
+        border-radius: 8px;
+        text-align: center;
+        color: #999;
+    }
+
+    .approval-note {
+        background: #e7f3ff;
+        border-left: 4px solid #2196F3;
+        padding: 12px;
+        margin-bottom: 10px;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #0047ab;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="jobs-container">
+    <!-- Header -->
+    <div class="jobs-header">
+        <h1>📋 Browse Jobs</h1>
+        <p>View available job opportunities in your field</p>
+        
+        <div class="jobs-header-actions">
+            <a href="{% url 'all_jobs' %}" class="btn btn-primary">
+                🔍 Browse All Jobs
+            </a>
+            <a href="{% url 'job_holder_profile' %}" class="btn">
+                ← Back to Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ all_jobs_count }}</div>
+            <div class="stat-label">Available Jobs</div>
+        </div>
+    </div>
+
+    <!-- Available Jobs Section -->
+    <div class="jobs-section">
+        <div class="section-title">🎯 Available Jobs for You ({{ available_jobs|length }})</div>
+        {% if available_jobs %}
+            {% for job in available_jobs %}
+                <div class="job-item">
+                    <div class="job-header">
+                        <div>
+                            <div class="job-title">{{ job.title }}</div>
+                            <div class="job-company">{{ job.company }}</div>
+                        </div>
+                        <span class="status-badge status-approved">Accepting Applications</span>
+                    </div>
+
+                    <div class="job-meta">
+                        <div class="job-meta-item">📍 {{ job.location }}</div>
+                        <div class="job-meta-item">⭐ {{ job.experience_required }}+ years</div>
+                        <div class="job-meta-item">💰 ₹{{ job.salary_min|usd_to_inr|floatformat:0 }} - ₹{{ job.salary_max|usd_to_inr|floatformat:0 }}</div>
+                        <div class="job-meta-item">📅 {{ job.created_at|date:"M d, Y" }}</div>
+                    </div>
+
+                    <div class="job-meta">
+                        <div class="job-meta-item">🎯 Required Skills: 
+                            {% for skill in job.required_skills.all|slice:":3" %}
+                                <span style="background: #e0e7ff; padding: 2px 6px; border-radius: 3px; margin-left: 4px;">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="job-meta">
+                        <div class="job-meta-item">📝 {{ job.description|truncatewords:15 }}</div>
+                    </div>
+
+                    <div class="job-actions">
+                        <a href="{% url 'job_detail' job.id %}" class="btn-small btn-view">👁️ View Details</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-section">
+                ✨ No available jobs right now!<br>
+                <a href="{% url 'all_jobs' %}" style="color: #667eea; text-decoration: underline;">Check back later or browse all jobs</a>
+            </div>
+        {% endif %}
+    </div>
+
+
+</div>
+{% endblock %}

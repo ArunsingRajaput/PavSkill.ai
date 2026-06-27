@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Search Results - PavSkill.ai{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <!-- Search Header -->
+    <div style="margin-bottom: 30px;">
+        <h1 style="font-size: 32px; font-weight: bold; color: #333; margin: 0;">Search Results</h1>
+        {% if query %}
+            <p style="color: #666; font-size: 16px; margin: 10px 0 0 0;">
+                Found {{ videos.count|add:jobs.count }} results for "<strong>{{ query }}</strong>"
+            </p>
+        {% else %}
+            <p style="color: #666; font-size: 16px; margin: 10px 0 0 0;">Enter a search term to find videos and jobs</p>
+        {% endif %}
+    </div>
+
+    <!-- Search Form -->
+    <form method="get" style="margin-bottom: 30px; display: flex; gap: 10px;">
+        <input 
+            type="text" 
+            name="q" 
+            placeholder="Search videos and jobs..." 
+            value="{{ query }}"
+            style="flex: 1; padding: 12px 15px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+        >
+        <button 
+            type="submit" 
+            style="padding: 12px 25px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;"
+        >
+            Search
+        </button>
+    </form>
+
+    {% if query %}
+        <!-- Videos Section -->
+        {% if videos %}
+            <div style="margin-bottom: 40px;">
+                <h2 style="font-size: 24px; color: #333; margin: 0 0 20px 0; display: flex; align-items: center;">
+                    <span style="font-size: 28px; margin-right: 10px;">📹</span> Videos ({{ videos.count }})
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                    {% for video in videos %}
+                        <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'">
+                            <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px; text-align: center; color: white;">
+                                <div style="font-size: 48px;">🎥</div>
+                            </div>
+                            <div style="padding: 15px;">
+                                <h3 style="margin: 0 0 10px 0; font-size: 16px; color: #333; font-weight: 600;">{{ video.title }}</h3>
+                                <p style="margin: 0 0 10px 0; color: #666; font-size: 13px; min-height: 30px;">{{ video.description|truncatewords:15 }}</p>
+                                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #999; margin-bottom: 10px;">
+                                    <span>⏱️ {{ video.duration }} min</span>
+                                    <span>By {{ video.uploaded_by.user.first_name }}</span>
+                                </div>
+                                {% if video.skill %}
+                                    <span style="display: inline-block; background: #667eea; color: white; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;">{{ video.skill.name }}</span>
+                                {% endif %}
+                                <a href="{% url 'video_detail' video.id %}" style="display: block; margin-top: 12px; padding: 10px; background: #667eea; color: white; text-align: center; border-radius: 4px; text-decoration: none; font-weight: 500; font-size: 14px;">
+                                    Watch Video
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Jobs Section -->
+        {% if jobs %}
+            <div style="margin-bottom: 40px;">
+                <h2 style="font-size: 24px; color: #333; margin: 0 0 20px 0; display: flex; align-items: center;">
+                    <span style="font-size: 28px; margin-right: 10px;">💼</span> Job Opportunities ({{ jobs.count }})
+                </h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                    {% for job in jobs %}
+                        <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 8px 16px rgba(0,0,0,0.15)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 8px rgba(0,0,0,0.1)'">
+                            <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 20px; color: white;">
+                                <h3 style="margin: 0; font-size: 18px; font-weight: 700;">{{ job.title }}</h3>
+                                <p style="margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;">{{ job.company }}</p>
+                            </div>
+                            <div style="padding: 15px;">
+                                <div style="margin-bottom: 10px;">
+                                    <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">📍 {{ job.location }}</p>
+                                    <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">💰 {{ job.salary_range }}</p>
+                                    <p style="margin: 0 0 5px 0; color: #666; font-size: 13px;">📅 Posted: {{ job.created_at|date:"M d, Y" }}</p>
+                                </div>
+                                <p style="margin: 10px 0; color: #333; font-size: 13px; min-height: 30px;">{{ job.description|truncatewords:20 }}</p>
+                                <div style="display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px;">
+                                    {% for skill in job.required_skills.all|slice:":3" %}
+                                        <span style="background: #e5e7eb; color: #333; padding: 3px 8px; border-radius: 4px; font-size: 11px;">{{ skill.name }}</span>
+                                    {% endfor %}
+                                    {% if job.required_skills.count > 3 %}
+                                        <span style="background: #e5e7eb; color: #333; padding: 3px 8px; border-radius: 4px; font-size: 11px;">+{{ job.required_skills.count|add:'-3' }} more</span>
+                                    {% endif %}
+                                </div>
+                                <div style="display: flex; gap: 10px; margin-top: 12px;">
+                                    <a href="{% url 'job_detail' job.id %}" style="flex: 1; padding: 10px; background: #667eea; color: white; text-align: center; border-radius: 4px; text-decoration: none; font-weight: 500; font-size: 14px;">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- No Results -->
+        {% if not videos and not jobs %}
+            <div style="background: #f9fafb; padding: 60px; text-align: center; border-radius: 8px;">
+                <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+                <h3 style="color: #333; font-size: 18px; margin: 0 0 8px 0;">No Results Found</h3>
+                <p style="color: #666; margin: 0;">
+                    We couldn't find any videos or jobs matching "<strong>{{ query }}</strong>". Try searching with different keywords.
+                </p>
+            </div>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div style="background: #f9fafb; padding: 60px; text-align: center; border-radius: 8px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">🔍</div>
+            <h3 style="color: #333; font-size: 18px; margin: 0 0 8px 0;">Start Searching</h3>
+            <p style="color: #666; margin: 0;">Search for videos and jobs by typing keywords above</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

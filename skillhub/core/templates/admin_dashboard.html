@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    .section {
+        margin-bottom: 40px;
+    }
+
+    .section-title {
+        font-size: 20px;
+        color: #333;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 10px;
+    }
+
+    .approval-item {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        gap: 15px;
+    }
+
+    .approval-item.pending {
+        border-left: 4px solid #ffc107;
+    }
+
+    .approval-content {
+        flex: 1;
+    }
+
+    .approval-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-sm {
+        padding: 8px 15px;
+        font-size: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Admin Dashboard 👨‍💼</h1>
+    <p>Manage approvals and platform content</p>
+</div>
+
+{% if pending_users %}
+<div class="section">
+    <div class="section-title">Pending User Registrations ({{ pending_users|length }})</div>
+    {% for request in pending_users %}
+    <div class="approval-item pending">
+        <div class="approval-content">
+            <h4>{{ request.user_profile.user.get_full_name|default:request.user_profile.user.username }}</h4>
+            <p><strong>Email:</strong> {{ request.user_profile.user.email }}</p>
+            <p><strong>Role:</strong> {{ request.user_profile.get_role_display }}</p>
+            <p><strong>Requested:</strong> {{ request.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="approval-actions">
+            <a href="{% url 'approve_user' request.user_profile.id %}" class="btn btn-success btn-sm">Approve</a>
+            <a href="{% url 'reject_user' request.user_profile.id %}" class="btn btn-danger btn-sm">Reject</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if pending_videos %}
+<div class="section">
+    <div class="section-title">Pending Videos ({{ pending_videos|length }})</div>
+    {% for request in pending_videos %}
+    <div class="approval-item pending">
+        <div class="approval-content">
+            <h4>{{ request.video.title }}</h4>
+            <p><strong>Skill:</strong> {{ request.video.skill.name }}</p>
+            <p><strong>Uploaded by:</strong> {% if request.video.added_by %}{{ request.video.added_by.user.get_full_name|default:request.video.added_by.user.username }}{% else %}Admin{% endif %}</p>
+            <p><strong>Description:</strong> {{ request.video.description|truncatewords:30 }}</p>
+            <p><strong>Requested:</strong> {{ request.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="approval-actions">
+            <a href="{% url 'approve_video' request.video.id %}" class="btn btn-success btn-sm">Approve</a>
+            <a href="{% url 'reject_video' request.video.id %}" class="btn btn-danger btn-sm">Reject</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if pending_jobs %}
+<div class="section">
+    <div class="section-title">Pending Job Posts ({{ pending_jobs|length }})</div>
+    {% for request in pending_jobs %}
+    <div class="approval-item pending">
+        <div class="approval-content">
+            <h4>{{ request.job.title }} - {{ request.job.company }}</h4>
+            <p><strong>Location:</strong> {{ request.job.location }}</p>
+            <p><strong>Posted by:</strong> {{ request.job.posted_by.user.get_full_name|default:request.job.posted_by.user.username }}</p>
+            <p><strong>Experience:</strong> {{ request.job.experience_required }}+ years</p>
+            <p><strong>Description:</strong> {{ request.job.description|truncatewords:30 }}</p>
+            <p><strong>Requested:</strong> {{ request.created_at|date:"M d, Y H:i" }}</p>
+        </div>
+        <div class="approval-actions">
+            <a href="{% url 'approve_job' request.job.id %}" class="btn btn-success btn-sm">Approve</a>
+            <a href="{% url 'reject_job' request.job.id %}" class="btn btn-danger btn-sm">Reject</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if not pending_users and not pending_videos and not pending_jobs %}
+<div class="section" style="text-align: center; padding: 40px;">
+    <h3>✅ All Clear!</h3>
+    <p>No pending approvals. Your platform is all set!</p>
+
+</div>
+{% endif %}
+{% endblock %}

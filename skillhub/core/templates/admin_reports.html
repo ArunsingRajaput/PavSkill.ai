@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}PAVSKILL.AI Reports - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .reports-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        margin-bottom: 32px;
+    }
+
+    .report-card,
+    .report-panel {
+        background: white;
+        border-radius: 18px;
+        padding: 24px;
+        border: 1px solid #e8eef8;
+        box-shadow: 0 12px 30px rgba(52, 79, 147, 0.06);
+    }
+
+    .report-card h3,
+    .report-panel h3 {
+        margin-top: 0;
+        margin-bottom: 14px;
+        color: #23305f;
+    }
+
+    .report-stat {
+        font-size: 34px;
+        font-weight: 700;
+        color: #1c2646;
+    }
+
+    .report-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 12px;
+    }
+
+    .report-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px;
+        border-radius: 14px;
+        background: #f8f9ff;
+        border: 1px solid #e5ebf9;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>PAVSKILL.AI Reports</h2>
+        <p>Analytics and platform metrics for PAVSKILL.AI according to the reporting rules.</p>
+    </div>
+</div>
+
+<div class="reports-grid">
+    <div class="report-card">
+        <h3>Job Application Stats</h3>
+        <div class="report-stat">{{ total_applications }}</div>
+        <p>All applications received across the platform.</p>
+    </div>
+    <div class="report-card">
+        <h3>Hiring Success Rate</h3>
+        <div class="report-stat">{{ hiring_success_rate }}%</div>
+        <p>Percentage of applications that resulted in hiring.</p>
+    </div>
+    <div class="report-card">
+        <h3>Popular Skills</h3>
+        <ul class="report-list">
+            {% for skill in popular_skills %}
+            <li>
+                <span>{{ skill.name }}</span>
+                <strong>{{ skill.user_count }}</strong>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+
+<div class="report-panel">
+    <h3>Latest User Growth</h3>
+    <ul class="report-list">
+        {% for profile in user_growth %}
+        <li>
+            <span>{{ profile.user.username }}</span>
+            <strong>{{ profile.created_at|date:"M d" }}</strong>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="report-panel" style="margin-top: 24px;">
+    <h3>Exam Participation</h3>
+    <ul class="report-list">
+        <li><span>Aptitude</span><strong>{{ exam_participation.aptitude }}%</strong></li>
+        <li><span>Technical</span><strong>{{ exam_participation.technical }}%</strong></li>
+        <li><span>Logical Reasoning</span><strong>{{ exam_participation.logical_reasoning }}%</strong></li>
+    </ul>
+</div>
+{% endblock %}

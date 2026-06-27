@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Jobs - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+    }
+
+    .filter-section {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .jobs-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .jobs-table th {
+        background: #667eea;
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .jobs-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .jobs-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-approved {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-rejected {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-closed {
+        background-color: #e2e3e5;
+        color: #383d41;
+    }
+
+    .actions {
+        display: flex;
+        gap: 5px;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .btn-edit {
+        background-color: #28a745;
+    }
+
+    .btn-edit:hover {
+        background-color: #218838;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+    }
+
+    .btn-delete:hover {
+        background-color: #c82333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>💼 Manage Jobs</h1>
+    <a href="{% url 'add_job_admin' %}" class="btn">➕ Add Job</a>
+</div>
+
+<div class="filter-section">
+    <strong>Filter by Status:</strong>
+    <a href="{% url 'manage_jobs' %}" class="btn btn-secondary" style="padding: 8px 12px;">All</a>
+    {% for value, label in statuses %}
+        <a href="?status={{ value }}" class="btn btn-secondary" style="padding: 8px 12px;">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if jobs %}
+    <table class="jobs-table">
+        <thead>
+            <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>By</th>
+                <th>Status</th>
+                <th>Posted</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobs %}
+            <tr>
+                <td><strong>{{ job.title }}</strong></td>
+                <td>{{ job.company }}</td>
+                <td>{{ job.location }}</td>
+                <td>{{ job.posted_by.user.get_full_name|default:job.posted_by.user.username }}</td>
+                <td>
+                    <span class="status-badge status-{{ job.status }}">
+                        {{ job.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ job.created_at|date:"M d, Y" }}</td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'edit_job_admin' job.id %}" class="btn btn-sm btn-edit">Edit</a>
+                        <a href="{% url 'delete_job_admin' job.id %}" class="btn btn-sm btn-delete" onclick="return confirm('Delete this job?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <h3>No jobs found</h3>
+        <p><a href="{% url 'add_job_admin' %}" class="btn">➕ Add Your First Job</a></p>
+    </div>
+{% endif %}
+{% endblock %}

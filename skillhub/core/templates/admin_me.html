@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Profile - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .me-grid {
+        display: grid;
+        gap: 24px;
+    }
+
+    .me-card {
+        background: white;
+        border-radius: 18px;
+        padding: 28px;
+        border: 1px solid #e7eef8;
+        box-shadow: 0 12px 30px rgba(47, 77, 135, 0.06);
+    }
+
+    .me-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background: #4f6edb;
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .info-list {
+        display: grid;
+        gap: 16px;
+    }
+
+    .info-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        padding: 14px 0;
+        border-bottom: 1px solid #eef2f8;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        color: #5f6d8a;
+        font-size: 14px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        color: #24335b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>ME</h2>
+        <p>Read-only admin identity details for platform leadership.</p>
+    </div>
+</div>
+
+<div class="me-grid">
+    <div class="me-card">
+        <div class="me-header">
+            <div class="avatar">{{ request.user.username|slice:":1"|upper }}</div>
+            <div>
+                <h3>{{ request.user.get_full_name|default:request.user.username }}</h3>
+                <p>{{ request.user.email }}</p>
+            </div>
+        </div>
+
+        <div class="info-list">
+            <div class="info-row">
+                <span class="info-label">Admin ID</span>
+                <span class="info-value">{{ admin_id }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Role</span>
+                <span class="info-value">{{ profile.get_role_display|default:'Super Admin' }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Email ID</span>
+                <span class="info-value">{{ request.user.email }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Last Login</span>
+                <span class="info-value">{{ request.user.last_login|date:"M d, Y H:i" }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

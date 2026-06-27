@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Apply for {{ job.title }} - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .apply-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    .apply-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 32px;
+    }
+
+    .apply-header p {
+        margin: 5px 0;
+        opacity: 0.9;
+    }
+
+    .apply-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .job-details {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .job-details h3 {
+        margin: 0 0 15px 0;
+        color: #333;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 10px;
+    }
+
+    .job-details p {
+        margin: 10px 0;
+        color: #666;
+    }
+
+    .job-details strong {
+        color: #333;
+    }
+
+    .form-section {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-section h2 {
+        margin: 0 0 20px 0;
+        color: #333;
+        font-size: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 600;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        resize: vertical;
+        min-height: 150px;
+    }
+
+    textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background-color: #667eea;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #5568d3;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+
+    .info-box {
+        background-color: #fff3cd;
+        border-left: 4px solid #ffc107;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        color: #856404;
+    }
+
+    .info-box strong {
+        color: #333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="apply-container">
+    <div class="apply-header">
+        <h1>Apply for Job</h1>
+        <p>Submit your application for {{ job.title }}</p>
+    </div>
+
+    <!-- Job Details -->
+    <div class="job-details">
+        <h3>📋 Job Details</h3>
+        <p>
+            <strong>Position:</strong> {{ job.title }}<br>
+            <strong>Company:</strong> {{ job.company }}<br>
+            <strong>Location:</strong> {{ job.location }}<br>
+            {% load custom_filters %}
+            {% if job.salary_min and job.salary_max %}
+                <strong>Salary:</strong> ₹{{ job.salary_min|usd_to_inr|floatformat:0 }} - ₹{{ job.salary_max|usd_to_inr|floatformat:0 }}<br>
+            {% endif %}
+            <strong>Experience Required:</strong> {{ job.experience_required }}+ years<br>
+            <strong>Posted:</strong> {{ job.created_at|date:"M d, Y" }}
+        </p>
+    </div>
+
+    <!-- Application Form -->
+    <div class="form-section">
+        <h2>Your Application</h2>
+        
+        <div class="info-box">
+            <strong>💡 Tip:</strong> Write a compelling message to introduce yourself to the employer. Mention relevant skills and why you're interested in this position.
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="resume_text">Cover Letter / Introduction *</label>
+                <textarea 
+                    id="resume_text" 
+                    name="resume_text" 
+                    placeholder="Tell the employer why you're interested in this position and highlight your relevant skills and experiences..."
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit Application</button>
+                <a href="{% url 'student_notifications' %}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Issue Certificate - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .certificate-container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 30px 20px;
+    }
+
+    .certificate-form {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        font-family: inherit;
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cancel {
+        background: #e5e7eb;
+        color: #333;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-left: 10px;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-cancel:hover {
+        background: #d1d5db;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+    .user-info {
+        background: #f9fafb;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        border-left: 4px solid #667eea;
+    }
+
+    .user-info p {
+        margin: 5px 0;
+        color: #333;
+    }
+
+    .user-info strong {
+        color: #667eea;
+    }
+
+    .header {
+        margin-bottom: 40px;
+    }
+
+    .header h1 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+
+    .header p {
+        color: #666;
+        margin: 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="certificate-container">
+    <div class="header">
+        <h1>🏆 Issue Certificate</h1>
+        <p>Award a professional certificate to a user</p>
+    </div>
+
+    <div class="certificate-form">
+        <!-- User Info -->
+        <div class="user-info">
+            <p><strong>Recipient:</strong> {{ target_profile.user.get_full_name|default:target_profile.user.username }}</p>
+            <p><strong>Email:</strong> {{ target_profile.user.email }}</p>
+            <p><strong>Role:</strong> <span style="text-transform: capitalize;">{{ user_role }}</span></p>
+        </div>
+
+        <!-- Certificate Form -->
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="title">Certificate Title *</label>
+                <input 
+                    type="text" 
+                    id="title" 
+                    name="title" 
+                    placeholder="e.g., Python Advanced Programming, Digital Marketing Mastery"
+                    required
+                >
+                <small style="color: #666;">What skill or achievement is this certificate for?</small>
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Skills Completed (comma-separated)</label>
+                <input 
+                    type="text" 
+                    id="skills" 
+                    name="skills" 
+                    placeholder="e.g., Python, Web Development, OOP"
+                >
+                <small style="color: #666;">List the skills acquired or improved through this achievement</small>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Brief description of the achievement or certificate requirements fulfilled..."
+                ></textarea>
+                <small style="color: #666;">Optional: Provide additional details about the certificate</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">✓ Issue Certificate</button>
+                <a href="{% url 'admin_panel' %}" class="btn-cancel">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

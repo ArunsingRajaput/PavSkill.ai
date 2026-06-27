@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - PavSkill.ai{% endblock %}
+
+{% block content %}
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <!-- Header with gradient -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 40px; color: white; margin-bottom: 30px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center;">
+            <!-- Profile Info -->
+            <div>
+                <h1 style="font-size: 36px; font-weight: bold; margin: 0 0 10px 0;">{{ profile.user.get_full_name|default:profile.user.username }}</h1>
+                <p style="font-size: 18px; opacity: 0.9; margin: 0 0 20px 0;">📚 Learning & Growing</p>
+                <p style="font-size: 14px; opacity: 0.8; margin: 0;">Member since {{ profile.user.date_joined|date:"b d, Y" }}</p>
+            </div>
+            
+            <!-- Profile Picture -->
+            <div style="text-align: center;">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="Profile" style="width: 180px; height: 180px; border-radius: 50%; object-fit: cover; border: 5px solid white; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                {% else %}
+                    <div style="width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; margin: 0 auto; border: 5px solid white; font-size: 80px;">👤</div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div style="margin-top: 30px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'edit_student_profile' %}" style="padding: 10px 20px; background: rgba(255,255,255,0.3); color: white; border: 2px solid white; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer;">
+                ✏️ Edit Profile
+            </a>
+            {% if profile.resume_file %}
+                <a href="{{ profile.resume_file.url }}" download style="padding: 10px 20px; background: rgba(255,255,255,0.3); color: white; border: 2px solid white; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer;">
+                    📄 Resume
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 40px;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-size: 24px; font-weight: bold;">{{ stats.skills_learned }}</div>
+            <div style="font-size: 14px; opacity: 0.9; margin-top: 5px;">Skills Learned</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-size: 24px; font-weight: bold;">{{ stats.videos_watched }}</div>
+            <div style="font-size: 14px; opacity: 0.9; margin-top: 5px;">Videos Completed</div>
+        </div>
+        <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <div style="font-size: 24px; font-weight: bold;">{{ certificates|length }}</div>
+            <div style="font-size: 14px; opacity: 0.9; margin-top: 5px;">Certificates</div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    {% if profile.bio %}
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 15px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">📖 About Me</h2>
+        <p style="color: #666; line-height: 1.6; margin: 0; font-size: 16px;">{{ profile.bio }}</p>
+    </div>
+    {% endif %}
+
+    <!-- Skills & Expertise -->
+    {% if profile.skills.all %}
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 20px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">🎯 Skills & Expertise</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+            {% for skill in profile.skills.all %}
+                <span style="background: linear-gradient(135deg, #e0e7ff 0%, #e9d5ff 100%); color: #4338ca; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 14px;">
+                    ✓ {{ skill.name }}
+                </span>
+            {% endfor %}
+        </div>
+        <a href="{% url 'edit_student_profile' %}" style="display: inline-block; margin-top: 15px; padding: 8px 16px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">
+            + Add More Skills
+        </a>
+    </div>
+    {% else %}
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 20px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">🎯 Skills & Expertise</h2>
+        <p style="color: #666; margin: 0 0 15px 0;">Start building your skill profile to unlock personalized learning content and job recommendations.</p>
+        <a href="{% url 'edit_student_profile' %}" style="display: inline-block; padding: 10px 20px; background: #667eea; color: white; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 14px;">
+            + Add Your First Skill
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Learning Journey Section -->
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 30px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">📚 Learning Journey</h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+            <!-- Continue Learning -->
+            <div style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); border: 2px solid #667eea; border-radius: 8px; padding: 20px; text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 12px;">📹</div>
+                <h3 style="margin: 0 0 8px 0; color: #333; font-weight: 600;">Continue Learning</h3>
+                <p style="margin: 0 0 12px 0; color: #666; font-size: 14px;">Explore and watch videos matching your interests</p>
+                <a href="{% url 'student_home' %}" style="display: inline-block; padding: 8px 16px; background: #667eea; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 14px;">
+                    Browse Videos
+                </a>
+            </div>
+
+            <!-- Explore Jobs -->
+            <div style="background: linear-gradient(135deg, #f5986515 0%, #d9770615 100%); border: 2px solid #f59e0b; border-radius: 8px; padding: 20px; text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 12px;">💼</div>
+                <h3 style="margin: 0 0 8px 0; color: #333; font-weight: 600;">Explore Opportunities</h3>
+                <p style="margin: 0 0 12px 0; color: #666; font-size: 14px;">Find jobs that match your skills and interests</p>
+                <a href="{% url 'student_notifications' %}" style="display: inline-block; padding: 8px 16px; background: #f59e0b; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 14px;">
+                    View Jobs
+                </a>
+            </div>
+
+            <!-- Search Content -->
+            <div style="background: linear-gradient(135deg, #3b82f615 0%, #2563eb15 100%); border: 2px solid #3b82f6; border-radius: 8px; padding: 20px; text-align: center;">
+                <div style="font-size: 48px; margin-bottom: 12px;">🔍</div>
+                <h3 style="margin: 0 0 8px 0; color: #333; font-weight: 600;">Search Content</h3>
+                <p style="margin: 0 0 12px 0; color: #666; font-size: 14px;">Find specific videos or jobs by searching</p>
+                <a href="{% url 'student_search' %}" style="display: inline-block; padding: 8px 16px; background: #3b82f6; color: white; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 14px;">
+                    Search Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 20px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">💡 Quick Tips for Success</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+            <div style="padding: 15px; background: #f9fafb; border-left: 4px solid #667eea; border-radius: 4px;">
+                <h4 style="margin: 0 0 8px 0; color: #333; font-weight: 600;">✅ Complete Your Profile</h4>
+                <p style="margin: 0; color: #666; font-size: 14px;">Add a profile picture, bio, and skills to stand out to employers</p>
+            </div>
+            <div style="padding: 15px; background: #f9fafb; border-left: 4px solid #3b82f6; border-radius: 4px;">
+                <h4 style="margin: 0 0 8px 0; color: #333; font-weight: 600;">📚 Keep Learning</h4>
+                <p style="margin: 0; color: #666; font-size: 14px;">Watch educational videos to improve your skills</p>
+            </div>
+            <div style="padding: 15px; background: #f9fafb; border-left: 4px solid #10b981; border-radius: 4px;">
+                <h4 style="margin: 0 0 8px 0; color: #333; font-weight: 600;">🎯 Apply Strategically</h4>
+                <p style="margin: 0; color: #666; font-size: 14px;">Apply for jobs that match your skills for better success</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificates Section -->
+    {% if certificates %}
+    <div style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px;">
+        <h2 style="font-size: 24px; font-weight: bold; color: #333; margin: 0 0 20px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">🎓 Certificates & Achievements</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+            {% for certificate in certificates %}
+            <div style="background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); border-radius: 8px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px;">
+                    <div>
+                        <h3 style="margin: 0 0 5px 0; font-size: 18px; font-weight: bold;">{{ certificate.title }}</h3>
+                        <p style="margin: 0; font-size: 13px; opacity: 0.9;">by {{ certificate.issuer }}</p>
+                    </div>
+                    <span style="font-size: 32px;">🏆</span>
+                </div>
+                <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.3);">
+                    <p style="margin: 5px 0; font-size: 13px;"><strong>Issued:</strong> {{ certificate.issue_date|date:"M d, Y" }}</p>
+                    {% if certificate.description %}
+                    <p style="margin: 5px 0; font-size: 13px;">{{ certificate.description }}</p>
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    {% if certificate.certificate_file %}
+                    <a href="{{ certificate.certificate_file.url }}" target="_blank" style="flex: 1; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.3); padding: 8px 12px; border-radius: 6px; text-decoration: none; color: white; font-weight: 600; font-size: 13px; transition: all 0.3s;">
+                        👁️ View
+                    </a>
+                    <a href="{{ certificate.certificate_file.url }}" download style="flex: 1; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.3); padding: 8px 12px; border-radius: 6px; text-decoration: none; color: white; font-weight: 600; font-size: 13px; transition: all 0.3s;">
+                        ⬇️ Download
+                    </a>
+                    {% endif %}
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 30px; text-align: center;">
+        <h3 style="color: #92400e; margin: 0 0 10px 0; font-size: 20px;">🎓 No Certificates Yet</h3>
+        <p style="color: #b45309; margin: 0 0 15px 0;">Complete videos to 90% completion to earn certificates!</p>
+        <a href="{% url 'all_videos' %}" style="display: inline-block; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 600; transition: all 0.3s;">
+            Start Learning 📚
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Logout Button -->
+    <div style="background: #fee2e2; border: 1px solid #fca5a5; border-radius: 8px; padding: 20px; margin-top: 30px; margin-bottom: 30px; text-align: center;">
+        <a href="{% url 'logout' %}" style="display: inline-block; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: 600; transition: all 0.2s;" onmouseover="this.style.opacity='0.9'; this.style.transform='scale(1.02)'" onmouseout="this.style.opacity='1'; this.style.transform='scale(1)';">
+            🚪 Logout
+        </a>
+    </div>
+
+    <!-- Footer -->
+    <footer style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 12px; text-align: center;">
+        <h3 style="margin: 0 0 15px 0; font-size: 18px; font-weight: 600;">PavSkill.ai</h3>
+        <p style="margin: 0 0 15px 0; opacity: 0.9;">Connecting talent with opportunities through continuous learning</p>
+        <p style="margin: 0; opacity: 0.8; font-size: 14px;">© 2026 PavSkill.ai. All rights reserved.</p>
+    </footer>
+</div>
+
+<script>
+// Certificate functions removed - only download available
+</script>
+
+{% endblock %}

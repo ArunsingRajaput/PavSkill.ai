@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load custom_filters %}
+
+{% block title %}Job Holder Dashboard - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 40px;
+    }
+
+    .section {
+        margin-bottom: 40px;
+    }
+
+    .section-title {
+        font-size: 24px;
+        color: #333;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+        <div>
+            <h1>Welcome, {{ user.first_name|default:user.username }}! 💼</h1>
+            <p>Manage your videos and job postings</p>
+        </div>
+        <a href="{% url 'job_holder_manage_jobs' %}" style="padding: 10px 20px; background: rgba(255,255,255,0.2); color: white; border: 2px solid white; border-radius: 6px; text-decoration: none; font-weight: 600; cursor: pointer; white-space: nowrap;">📋 Manage Jobs</a>
+    </div>
+</div>
+
+<div class="section">
+    <div class="section-title">Your Posted Jobs</div>
+    {% if jobs %}
+        <div class="grid">
+            {% for job in jobs %}
+            <div class="grid-item">
+                <div class="item-header">
+                    <h3>{{ job.title }}</h3>
+                    <span class="badge {% if job.status == 'approved' %}badge-success{% elif job.status == 'pending' %}badge-warning{% else %}badge-danger{% endif %}">
+                        {{ job.get_status_display }}
+                    </span>
+                </div>
+                <div class="item-body">
+                    <p><strong>Company:</strong> {{ job.company }}</p>
+                    <p><strong>Location:</strong> {{ job.location }}</p>
+                    {% load custom_filters %}
+                    {% if job.salary_min and job.salary_max %}
+                        <p><strong>Salary:</strong> ₹{{ job.salary_min|usd_to_inr|floatformat:0 }} - ₹{{ job.salary_max|usd_to_inr|floatformat:0 }}</p>
+                    {% endif %}
+                    <p><strong>Experience:</strong> {{ job.experience_required }}+ years</p>
+                    <p><small>Posted: {{ job.created_at|date:"M d, Y" }}</small></p>
+                </div>
+                <div class="item-footer">
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-secondary">View</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>You haven't posted any jobs yet.</p>
+    {% endif %}
+</div>
+
+<div class="section" style="text-align: center; margin-top: 40px;">
+    <p>
+        <a href="{% url 'all_videos' %}" class="btn">Browse Videos</a>
+        <a href="{% url 'all_jobs' %}" class="btn btn-secondary">All Jobs</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Jobs - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .jobs-column {
+        display: grid;
+        gap: 24px;
+    }
+
+    .jobs-card {
+        background: white;
+        border-radius: 18px;
+        padding: 24px;
+        border: 1px solid #e8eef8;
+        box-shadow: 0 12px 28px rgba(44, 70, 136, 0.06);
+    }
+
+    .jobs-card h3 {
+        margin-bottom: 16px;
+        color: #22305b;
+    }
+
+    .job-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 16px;
+        padding: 16px 0;
+        border-top: 1px solid #eef2f8;
+    }
+
+    .job-row:first-child {
+        border-top: none;
+    }
+
+    .job-title {
+        font-weight: 700;
+        color: #24335b;
+    }
+
+    .job-meta {
+        color: #5f6d8a;
+        font-size: 14px;
+    }
+
+    .job-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>Jobs</h2>
+        <p>Moderate job postings and remove suspicious listings to protect platform trust.</p>
+    </div>
+</div>
+
+<div class="jobs-column">
+    <div class="jobs-card">
+        <h3>Active Jobs</h3>
+        {% if active_jobs %}
+            {% for job in active_jobs %}
+            <div class="job-row">
+                <div>
+                    <div class="job-title">{{ job.title }}</div>
+                    <div class="job-meta">{{ job.company }} • {{ job.location }} • {{ job.experience_required }} yrs</div>
+                </div>
+                <div class="job-actions">
+                    <a href="{% url 'approve_job' job.id %}" class="btn btn-secondary">Approve</a>
+                    <a href="{% url 'reject_job' job.id %}" class="btn btn-danger">Remove Fake</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No active jobs available.</p>
+        {% endif %}
+    </div>
+
+    <div class="jobs-card">
+        <h3>Pending Jobs</h3>
+        {% if pending_jobs %}
+            {% for job in pending_jobs %}
+            <div class="job-row">
+                <div>
+                    <div class="job-title">{{ job.title }}</div>
+                    <div class="job-meta">{{ job.company }} • {{ job.location }} • {{ job.experience_required }} yrs</div>
+                </div>
+                <div class="job-actions">
+                    <a href="{% url 'approve_job' job.id %}" class="btn">Approve</a>
+                    <a href="{% url 'reject_job' job.id %}" class="btn btn-danger">Reject</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No pending job posts found.</p>
+        {% endif %}
+    </div>
+
+    <div class="jobs-card">
+        <h3>Closed Jobs</h3>
+        {% if closed_jobs %}
+            {% for job in closed_jobs %}
+            <div class="job-row">
+                <div>
+                    <div class="job-title">{{ job.title }}</div>
+                    <div class="job-meta">{{ job.company }} • {{ job.location }} • {{ job.experience_required }} yrs</div>
+                </div>
+                <div class="job-actions">
+                    <span class="tag">Closed</span>
+                    <a href="{% url 'reject_job' job.id %}" class="btn btn-secondary">Flag</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>No closed jobs found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

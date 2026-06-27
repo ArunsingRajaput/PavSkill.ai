@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Candidates - HR Dashboard{% endblock %}
+
+{% block custom_css %}
+<style>
+    .candidates-grid {
+        display: grid;
+        gap: 18px;
+    }
+
+    .candidate-card {
+        background: white;
+        border-radius: 18px;
+        border: 1px solid #e5e8f3;
+        box-shadow: 0 10px 30px rgba(75, 94, 175, 0.06);
+        padding: 24px;
+    }
+
+    .candidate-card h3 {
+        margin: 0 0 12px;
+        color: #24335b;
+    }
+
+    .candidate-meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+        color: #5f6d8a;
+    }
+
+    .candidate-meta span {
+        display: block;
+        font-size: 14px;
+    }
+
+    .candidate-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .candidate-actions form {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .candidate-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>Candidate Management</h2>
+        <p>Review applicants across your jobs with quick actions for shortlist, interview, or reject.</p>
+    </div>
+</div>
+
+<div class="candidates-grid">
+    {% if applications %}
+        {% for application in applications %}
+            <div class="candidate-card">
+                <h3>{{ application.applicant.user.get_full_name|default:application.applicant.user.username }}</h3>
+                <div class="candidate-meta">
+                    <span><strong>Applied For:</strong> {{ application.job.title }}</span>
+                    <span><strong>Status:</strong> {{ application.get_status_display }}</span>
+                    <span><strong>Applied:</strong> {{ application.applied_at|date:"M d, Y" }}</span>
+                    <span><strong>Role:</strong> {{ application.applicant.get_role_display }}</span>
+                </div>
+                <p>{{ application.cover_letter|default:"No cover letter provided." }}</p>
+                <div class="candidate-actions">
+                    <a href="{% url 'hr_candidate_profile' application.id %}" class="btn btn-secondary">View Profile</a>
+                    <form action="{% url 'hr_update_application_status' application.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="shortlisted">
+                        <button type="submit" class="btn btn-success">Shortlist</button>
+                    </form>
+                    <form action="{% url 'hr_update_application_status' application.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="interviewed">
+                        <button type="submit" class="btn btn-secondary">Schedule Interview</button>
+                    </form>
+                    <form action="{% url 'hr_update_application_status' application.id %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="status" value="rejected">
+                        <button type="submit" class="btn btn-danger">Reject</button>
+                    </form>
+                </div>
+                <div class="candidate-status">
+                    <span class="badge badge-success">Job: {{ application.job.get_status_display }}</span>
+                    {% if application.applicant.skills.all %}
+                        <span class="badge">Skills: {{ application.applicant.skills.all|join:", " }}</span>
+                    {% else %}
+                        <span class="badge">Skills: None listed</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="candidate-card">
+            <p>No candidates have applied yet. Share your job postings to get the first applications.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

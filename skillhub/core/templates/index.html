@@ -1,0 +1,562 @@
+{% extends "base.html" %}
+
+{% block title %}PavSkill.ai - Smart Skill, Smart Career{% endblock %}
+
+{% block custom_css %}
+<style>
+    /* Splash Screen Loader */
+    .splash-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: fadeOut 0.8s ease-in-out 3.2s forwards;
+    }
+
+    @keyframes fadeOut {
+        from {
+            opacity: 1;
+            visibility: visible;
+        }
+        to {
+            opacity: 0;
+            visibility: hidden;
+        }
+    }
+
+    .splash-logo {
+        font-size: 60px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 30px;
+        animation: slideDown 0.6s ease;
+        letter-spacing: -1px;
+    }
+
+    .splash-tagline {
+        font-size: 24px;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 600;
+        animation: slideUp 0.8s ease 0.2s backwards;
+        letter-spacing: 1px;
+        text-align: center;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .loading-spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-top: 50px;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Main Content */
+    body {
+        background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    /* Hero Section - Main Header */
+    .hero-main {
+        padding: 100px 0 60px;
+        text-align: center;
+    }
+
+    .hero-main h1 {
+        font-size: 56px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 20px;
+        letter-spacing: -1px;
+    }
+
+    .hero-main p {
+        font-size: 22px;
+        color: #64748b;
+        margin-bottom: 50px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        line-height: 1.6;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 80px;
+    }
+
+    .cta-btn {
+        padding: 14px 32px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .cta-btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+
+    .cta-btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+    }
+
+    .cta-btn-secondary {
+        background: white;
+        color: #667eea;
+        border: 2px solid #667eea;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+    }
+
+    .cta-btn-secondary:hover {
+        background: #f0f4ff;
+        transform: translateY(-2px);
+    }
+
+    /* Steps Section */
+    .steps-section {
+        margin: 100px 0;
+    }
+
+    .step {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        margin-bottom: 120px;
+        padding: 60px 0;
+    }
+
+    .step:nth-child(even) {
+        direction: rtl;
+    }
+
+    .step:nth-child(even) > * {
+        direction: ltr;
+    }
+
+    .step-content h3 {
+        font-size: 32px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .step-number {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .step-content p {
+        font-size: 16px;
+        color: #64748b;
+        line-height: 1.8;
+        margin-bottom: 20px;
+    }
+
+    .step-features {
+        list-style: none;
+        margin: 20px 0;
+    }
+
+    .step-features li {
+        padding: 10px 0;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+    }
+
+    .step-features li::before {
+        content: '✓';
+        color: #10b981;
+        font-weight: 800;
+        font-size: 18px;
+    }
+
+    .step-demo {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.1);
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 400px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .demo-icon {
+        font-size: 100px;
+        opacity: 0.9;
+    }
+
+    .demo-video {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .play-button {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+    }
+
+    .play-button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+    }
+
+    .demo-label {
+        font-size: 16px;
+        font-weight: 600;
+        color: #667eea;
+    }
+
+    /* Bottom CTA */
+    .bottom-cta {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 100px 40px;
+        border-radius: 20px;
+        text-align: center;
+        margin: 100px 0;
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+    }
+
+    .bottom-cta h2 {
+        font-size: 44px;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 20px;
+        letter-spacing: -1px;
+    }
+
+    .bottom-cta p {
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.95);
+        margin-bottom: 40px;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .bottom-cta .cta-buttons {
+        margin-bottom: 30px;
+    }
+
+    /* Responsive */
+    @media (max-width: 968px) {
+        .step {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .step:nth-child(even) {
+            direction: ltr;
+        }
+
+        .hero-main h1 {
+            font-size: 40px;
+        }
+
+        .hero-main p {
+            font-size: 18px;
+        }
+
+        .step-content h3 {
+            font-size: 24px;
+        }
+
+        .step-demo {
+            min-height: 300px;
+        }
+
+        .splash-logo {
+            font-size: 40px;
+        }
+
+        .splash-tagline {
+            font-size: 18px;
+        }
+    }
+
+    /* Hide splash after animation */
+    .splash-screen.hidden {
+        display: none;
+    }
+
+    /* Floating Corner Login Button */
+    .floating-corner-btn {
+        position: fixed;
+        top: 90px;
+        right: 40px;
+        z-index: 100;
+    }
+
+    .corner-login-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        animation: slideInFromRight 0.5s ease 3.5s backwards;
+    }
+
+    @keyframes slideInFromRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .corner-login-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.5);
+    }
+
+    .corner-login-btn:active {
+        transform: translateY(0);
+    }
+
+    @media (max-width: 768px) {
+        .floating-corner-btn {
+            top: 80px;
+            right: 20px;
+        }
+
+        .corner-login-btn {
+            padding: 8px 16px;
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Splash Screen -->
+<div class="splash-screen" id="splashScreen">
+    <div class="splash-logo">PavSkill.ai</div>
+    <div class="splash-tagline">Smart Skill • Smart Career</div>
+    <div class="loading-spinner"></div>
+</div>
+
+<!-- Hero Section -->
+<div class="hero-main">
+    {% if user.is_authenticated %}
+        <h1>Welcome back, {{ user.first_name|default:user.username }}!</h1>
+        <p>Continue your learning journey and explore new opportunities.</p>
+        <div class="cta-buttons">
+            {% if user.is_staff %}
+                <a href="{% url 'dashboard' %}" class="cta-btn cta-btn-primary">📊 Admin Dashboard</a>
+            {% else %}
+                {% if profile.role == 'student' %}
+                    <a href="{% url 'student_home' %}" class="cta-btn cta-btn-primary">📚 My Learning</a>
+                    <a href="{% url 'student_profile' %}" class="cta-btn cta-btn-secondary">👤 My Profile</a>
+                {% elif profile.role == 'job_holder' %}
+                    <a href="{% url 'job_holder_home' %}" class="cta-btn cta-btn-primary">💼 My Jobs</a>
+                    <a href="{% url 'job_holder_profile' %}" class="cta-btn cta-btn-secondary">👤 My Profile</a>
+                {% elif profile.role == 'hr' %}
+                    <a href="{% url 'hr_home' %}" class="cta-btn cta-btn-primary">👥 HR Dashboard</a>
+                    <a href="{% url 'hr_profile' %}" class="cta-btn cta-btn-secondary">👤 My Profile</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    {% else %}
+        <h1>Smart Skill - Smart Career</h1>
+        <p>Learn skills, get jobs, and grow your career on one platform.</p>
+    {% endif %}
+</div>
+
+<!-- Step 1: Video Learning -->
+<div class="steps-section">
+    <div class="step">
+        <div class="step-demo">
+            <div class="demo-video">
+                <div class="play-button">▶</div>
+                <div class="demo-label">Watch Demo Videos</div>
+            </div>
+        </div>
+        <div class="step-content">
+            <h3>
+                <span class="step-number">1</span>
+                Learn from Experts
+            </h3>
+            <p>Access high-quality video content created by industry professionals. Learn trending skills at your own pace with structured learning paths.</p>
+            <ul class="step-features">
+                <li>100+ Expert-Created Courses</li>
+                <li>HD Video Quality</li>
+                <li>Lifetime Access</li>
+                <li>Learn Offline</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Step 2: Resume Building -->
+    <div class="step">
+        <div class="step-demo">
+            <div class="demo-video">
+                <div style="font-size: 80px;">📄</div>
+                <div class="demo-label">Resume & Portfolio</div>
+            </div>
+        </div>
+        <div class="step-content">
+            <h3>
+                <span class="step-number">2</span>
+                Build Your Resume
+            </h3>
+            <p>Create a professional resume and showcase your skills to top companies. Get matched with job opportunities based on your expertise and experience level.</p>
+            <ul class="step-features">
+                <li>Professional Templates</li>
+                <li>One-Click Job Matching</li>
+                <li>Track Applications</li>
+                <li>Get Recruiter Insights</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Step 3: Certificates -->
+    <div class="step">
+        <div class="step-demo">
+            <div class="demo-video">
+                <div style="font-size: 80px;">🏆</div>
+                <div class="demo-label">Earn Certificates</div>
+            </div>
+        </div>
+        <div class="step-content">
+            <h3>
+                <span class="step-number">3</span>
+                Earn Certificates
+            </h3>
+            <p>Complete courses and earn recognized certificates to boost your profile. Showcase your achievements directly to employers and advance your career.</p>
+            <ul class="step-features">
+                <li>Auto-Verified Certificates</li>
+                <li>LinkedIn Integration</li>
+                <li>Professional Credentials</li>
+                <li>Career Growth Stats</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom CTA -->
+<div class="bottom-cta">
+    <h2>Ready to Transform Your Career?</h2>
+    <p>Join thousands of professionals using PavSkill.ai to upskill and find their dream jobs.</p>
+    <div class="cta-buttons">
+        <a href="{% url 'choose_role' %}" class="cta-btn cta-btn-primary">🚀 Get Started</a>
+        <a href="{% url 'login' %}" class="cta-btn cta-btn-secondary">Sign In</a>
+    </div>
+</div>
+<!-- Floating Corner Login Button -->
+{% if not user.is_authenticated %}
+<div class="floating-corner-btn">
+    <a href="{% url 'login' %}" class="corner-login-btn" title="Sign In">Login</a>
+</div>
+{% endif %}
+<script>
+    // Splash screen logic
+    document.addEventListener('DOMContentLoaded', function() {
+        const splashScreen = document.getElementById('splashScreen');
+        
+        // Hide splash screen after 3.2 seconds
+        setTimeout(function() {
+            splashScreen.classList.add('hidden');
+        }, 3200);
+    });
+</script>
+
+{% endblock %}

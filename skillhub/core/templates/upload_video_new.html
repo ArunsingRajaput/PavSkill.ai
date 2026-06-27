@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Video - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .upload-container {
+        max-width: 600px;
+        margin: 40px auto;
+    }
+
+    .upload-card {
+        background: white;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    }
+
+    .upload-card h2 {
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .info-box {
+        background: #e7f3ff;
+        border-left: 4px solid #667eea;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 12px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="upload-container">
+    <div class="upload-card">
+        <h2>📹 Upload Video</h2>
+        
+        <div class="info-box">
+            <strong>📌 Supported Formats:</strong> MP4, WebM, Ogg, MOV<br>
+            <strong>📊 Max File Size:</strong> 500MB recommended
+        </div>
+        
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>{{ form.title.label }}</label>
+                {{ form.title }}
+                {% if form.title.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.title.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.description.label }}</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.description.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.video_file.label }} <span style="color: red;">*</span></label>
+                {{ form.video_file }}
+                <small>Upload your video file</small>
+                {% if form.video_file.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.video_file.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.duration.label }}</label>
+                {{ form.duration }}
+                <small>Duration in minutes</small>
+                {% if form.duration.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.duration.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label>{{ form.skill.label }}</label>
+                {{ form.skill }}
+                {% if form.skill.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.skill.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%;">Upload Video</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Verify Date of Birth - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .verify-dob-container {
+        max-width: 450px;
+        margin: 40px auto;
+    }
+
+    .verify-dob-card {
+        background: white;
+        padding: 40px;
+        border-radius: 8px;
+        box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    }
+
+    .verify-dob-card h2 {
+        text-align: center;
+        margin-bottom: 15px;
+        color: #333;
+        font-size: 24px;
+    }
+
+    .verify-dob-card p {
+        text-align: center;
+        color: #666;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .email-info {
+        background-color: #f5f5f5;
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 30px;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .email-info strong {
+        color: #667eea;
+    }
+
+    .info-box {
+        background-color: #e3f2fd;
+        border-left: 4px solid #667eea;
+        padding: 12px;
+        margin-bottom: 20px;
+        border-radius: 4px;
+        font-size: 13px;
+        color: #1565c0;
+    }
+
+    .auth-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .auth-link a {
+        color: #667eea;
+        text-decoration: none;
+    }
+
+    .auth-link a:hover {
+        text-decoration: underline;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 500;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group .help-text {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+        color: #666;
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 5px 0;
+        color: #d32f2f;
+        font-size: 13px;
+    }
+
+    .errorlist li {
+        margin-bottom: 5px;
+    }
+
+    .error-message {
+        background-color: #ffebee;
+        color: #c62828;
+        border: 1px solid #ffcdd2;
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .btn {
+        background-color: #667eea;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn:hover {
+        background-color: #5568d3;
+    }
+
+    .btn:active {
+        background-color: #4c5fbf;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-dob-container">
+    <div class="verify-dob-card">
+        <h2>🔐 Verify Your Identity</h2>
+        <p>For security purposes, please enter your date of birth to verify your identity.</p>
+        
+        <div class="email-info">
+            Email: <strong>{{ masked_email }}</strong>
+        </div>
+
+        <div class="info-box">
+            ℹ️ We'll send a password reset link to your registered email after verification.
+        </div>
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="error-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="id_date_of_birth">Date of Birth:</label>
+                <input type="date" id="id_date_of_birth" name="date_of_birth" required>
+                <span class="help-text">Format: MM/DD/YYYY (as registered)</span>
+                {% if form.date_of_birth.errors %}
+                    <ul class="errorlist">
+                        {% for error in form.date_of_birth.errors %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+            
+            {% if form.non_field_errors %}
+                <div class="errorlist">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <button type="submit" class="btn" style="width: 100%;">Verify & Send Reset Link</button>
+        </form>
+        
+        <div class="auth-link">
+            <p><a href="{% url 'forgot_password' %}">Use Different Email</a> | <a href="{% url 'login' %}">Back to Login</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Profile - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .profile-grid {
+        display: grid;
+        gap: 24px;
+    }
+
+    .profile-box,
+    .details-box {
+        background: white;
+        border-radius: 18px;
+        border: 1px solid #e7ecf7;
+        box-shadow: 0 10px 28px rgba(72, 103, 175, 0.06);
+        padding: 24px;
+    }
+
+    .profile-summary {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: #4b6bb8;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 22px;
+        font-weight: 700;
+    }
+
+    .profile-summary h3 {
+        margin: 0 0 6px;
+    }
+
+    .profile-summary p {
+        margin: 0;
+        color: #5f6d8a;
+    }
+
+    .detail-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .detail-row span {
+        display: block;
+        color: #5f6d8a;
+        font-size: 14px;
+    }
+
+    .resume-box {
+        background: #f7f9ff;
+        border-radius: 14px;
+        padding: 18px;
+        border: 1px solid #e4eaf8;
+    }
+
+    .resume-box a {
+        color: #2f4d91;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h2>Candidate Profile</h2>
+        <p>HR can view profile details, resume, and application metadata without editing candidate data.</p>
+    </div>
+    <a href="{% url 'hr_candidates' %}" class="btn btn-secondary">Back to Candidates</a>
+</div>
+
+<div class="profile-grid">
+    <div class="profile-box">
+        <div class="profile-summary">
+            <div class="avatar">{{ application.applicant.user.username|first|upper }}</div>
+            <div>
+                <h3>{{ application.applicant.user.get_full_name|default:application.applicant.user.username }}</h3>
+                <p>{{ application.applicant.get_role_display }} • Applied for {{ application.job.title }}</p>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <span><strong>Email</strong></span>
+                <span>{{ application.applicant.user.email }}</span>
+            </div>
+            <div>
+                <span><strong>Status</strong></span>
+                <span>{{ application.get_status_display }}</span>
+            </div>
+            <div>
+                <span><strong>Applied on</strong></span>
+                <span>{{ application.applied_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+
+        <div class="detail-row">
+            <div>
+                <span><strong>Skills</strong></span>
+                <span>{% if application.applicant.skills.all %}{{ application.applicant.skills.all|join:", " }}{% else %}Not listed{% endif %}</span>
+            </div>
+            <div>
+                <span><strong>GitHub</strong></span>
+                <span>N/A</span>
+            </div>
+            <div>
+                <span><strong>LeetCode</strong></span>
+                <span>N/A</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="details-box">
+        <h3>Resume & Application</h3>
+        <div class="resume-box">
+            {% if application.resume %}
+                <p><strong>Resume:</strong> <a href="{{ application.resume.url }}" target="_blank">Download</a></p>
+            {% else %}
+                <p>No resume uploaded.</p>
+            {% endif %}
+            <p><strong>Cover Letter</strong></p>
+            <p>{{ application.cover_letter|default:"No cover letter provided." }}</p>
+            <p><strong>Candidate Bio</strong></p>
+            <p>{{ application.applicant.bio|default:"No bio provided." }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

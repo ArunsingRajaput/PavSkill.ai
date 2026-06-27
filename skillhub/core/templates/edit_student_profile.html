@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Profile - PavSkill.ai{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto; padding: 20px;">
+    <!-- Header -->
+    <div style="margin-bottom: 30px;">
+        <a href="{% url 'student_profile' %}" style="color: #667eea; text-decoration: none; font-weight: 500;">← Back to Profile</a>
+        <h1 style="font-size: 32px; font-weight: bold; color: #333; margin: 10px 0 0 0;">Edit Your Profile</h1>
+    </div>
+
+    <!-- Form -->
+    <form method="post" enctype="multipart/form-data" style="background: white; border-radius: 12px; padding: 30px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+        
+        <!-- Basic Information Section -->
+        <h3 style="font-size: 18px; font-weight: bold; color: #333; margin-bottom: 15px; border-bottom: 2px solid #667eea; padding-bottom: 10px;">👤 Basic Information</h3>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">First Name</label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.first_name.errors }}</span>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Last Name</label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.last_name.errors }}</span>
+            {% endif %}
+        </div>
+
+        <!-- Profile Picture Section -->
+        <h3 style="font-size: 18px; font-weight: bold; color: #333; margin: 30px 0 15px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">📷 Profile Picture</h3>
+        
+        <div style="margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 8px;">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="Current profile picture" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; display: block;">
+                <p style="color: #6b7280; font-size: 14px; margin: 0 0 10px 0;">Current picture</p>
+            {% else %}
+                <p style="color: #9ca3af; font-size: 14px; margin: 0 0 10px 0;">No profile picture yet</p>
+            {% endif %}
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Upload New Picture</label>
+            {{ form.profile_picture }}
+            {% if form.profile_picture.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.profile_picture.errors }}</span>
+            {% endif %}
+        </div>
+
+        <!-- About Section -->
+        <h3 style="font-size: 18px; font-weight: bold; color: #333; margin: 30px 0 15px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">📖 About You</h3>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Bio</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.bio.errors }}</span>
+            {% endif %}
+            <small style="color: #6b7280; display: block; margin-top: 5px;">Tell us about your learning journey and career goals</small>
+        </div>
+
+        <!-- Skills Section -->
+        <h3 style="font-size: 18px; font-weight: bold; color: #333; margin: 30px 0 15px 0; border-bottom: 2px solid #667eea; padding-bottom: 10px;">🎯 Skills & Expertise</h3>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 15px; color: #333; font-weight: 600;">Select your skills</label>
+            <div style="background: #f9fafb; padding: 15px; border-radius: 8px;">
+                {{ form.skills }}
+            </div>
+            {% if form.skills.errors %}
+                <span style="color: #dc3545; font-size: 13px;">{{ form.skills.errors }}</span>
+            {% endif %}
+            <small style="color: #6b7280; display: block; margin-top: 10px;">Select all skills that match your expertise and interests</small>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="display: flex; gap: 10px; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+            <button type="submit" style="padding: 12px 30px; background: #667eea; color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px;">
+                ✓ Save Changes
+            </button>
+            <a href="{% url 'student_profile' %}" style="padding: 12px 30px; background: #e5e7eb; color: #333; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 16px; text-decoration: none; text-align: center;">
+                ✕ Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="file"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        box-sizing: border-box;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 100px;
+    }
+
+    input[type="checkbox"] {
+        width: auto;
+        margin-right: 8px;
+        cursor: pointer;
+    }
+
+    label[for] {
+        cursor: pointer;
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Videos - SkillHub{% endblock %}
+
+{% block custom_css %}
+<style>
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+    }
+
+    .filter-section {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .videos-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .videos-table th {
+        background: #667eea;
+        color: white;
+        padding: 15px;
+        text-align: left;
+        font-weight: 600;
+    }
+
+    .videos-table td {
+        padding: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .videos-table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-approved {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .status-rejected {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .actions {
+        display: flex;
+        gap: 5px;
+    }
+
+    .btn-sm {
+        padding: 6px 12px;
+        font-size: 12px;
+    }
+
+    .btn-edit {
+        background-color: #28a745;
+    }
+
+    .btn-edit:hover {
+        background-color: #218838;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+    }
+
+    .btn-delete:hover {
+        background-color: #c82333;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <h1>📹 Manage Videos</h1>
+    <a href="{% url 'add_video_admin' %}" class="btn">➕ Add Video</a>
+</div>
+
+<div class="filter-section">
+    <strong>Filter by Status:</strong>
+    <a href="{% url 'manage_videos' %}" class="btn btn-secondary" style="padding: 8px 12px;">All</a>
+    {% for value, label in statuses %}
+        <a href="?status={{ value }}" class="btn btn-secondary" style="padding: 8px 12px;">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% if videos %}
+    <table class="videos-table">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Skill</th>
+                <th>By</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th>Posted</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for video in videos %}
+            <tr>
+                <td><strong>{{ video.title }}</strong></td>
+                <td>{{ video.skill.name }}</td>
+                <td>{% if video.added_by %}{{ video.added_by.user.get_full_name|default:video.added_by.user.username }}{% else %}Admin{% endif %}</td>
+                <td>{{ video.duration }} min</td>
+                <td>
+                    <span class="status-badge status-{{ video.status }}">
+                        {{ video.get_status_display }}
+                    </span>
+                </td>
+                <td>{{ video.created_at|date:"M d, Y" }}</td>
+                <td>
+                    <div class="actions">
+                        <a href="{% url 'edit_video_admin' video.id %}" class="btn btn-sm btn-edit">Edit</a>
+                        <a href="{% url 'delete_video_admin' video.id %}" class="btn btn-sm btn-delete" onclick="return confirm('Delete this video?')">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="card" style="text-align: center; padding: 40px;">
+        <h3>No videos found</h3>
+        <p><a href="{% url 'add_video_admin' %}" class="btn">➕ Add Your First Video</a></p>
+    </div>
+{% endif %}
+{% endblock %}

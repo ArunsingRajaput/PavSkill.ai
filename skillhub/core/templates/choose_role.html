@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Choose Your Role - PavSkill.ai{% endblock %}
+
+{% block custom_css %}
+<style>
+    .role-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 60px 20px;
+    }
+
+    .role-header {
+        text-align: center;
+        margin-bottom: 80px;
+    }
+
+    .role-header h1 {
+        font-size: 48px;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 16px;
+        letter-spacing: -1px;
+    }
+
+    .role-header p {
+        font-size: 18px;
+        color: #64748b;
+        max-width: 500px;
+        margin: 0 auto;
+    }
+
+    .role-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 40px;
+        margin-bottom: 60px;
+    }
+
+    .role-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.1);
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .role-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .role-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+        border-color: #667eea;
+    }
+
+    .role-icon {
+        font-size: 60px;
+        margin-bottom: 20px;
+        display: inline-block;
+    }
+
+    .role-card h2 {
+        font-size: 28px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 16px;
+    }
+
+    .role-description {
+        color: #64748b;
+        line-height: 1.8;
+        margin-bottom: 30px;
+        flex-grow: 1;
+    }
+
+    .role-features {
+        list-style: none;
+        margin: 20px 0 30px;
+        padding: 0;
+    }
+
+    .role-features li {
+        padding: 10px 0;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+
+    .role-features li::before {
+        content: '✓';
+        color: #10b981;
+        font-weight: 800;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .role-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 28px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+        text-align: center;
+    }
+
+    .role-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(102, 126, 234, 0.4);
+    }
+
+    .already-account {
+        text-align: center;
+        margin-top: 40px;
+        padding-top: 40px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .already-account p {
+        color: #64748b;
+        margin-bottom: 16px;
+    }
+
+    .already-account a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .already-account a:hover {
+        color: #764ba2;
+    }
+
+    @media (max-width: 640px) {
+        .role-header h1 {
+            font-size: 32px;
+        }
+
+        .role-cards {
+            gap: 24px;
+        }
+
+        .role-card {
+            padding: 30px;
+        }
+
+        .role-card h2 {
+            font-size: 20px;
+        }
+
+        .role-description {
+            font-size: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="role-container">
+    <div class="role-header">
+        <h1>Choose Your Role</h1>
+        <p>Select the role that best describes you to get started with PavSkill.ai</p>
+    </div>
+
+    <div class="role-cards">
+        <!-- Student Role -->
+        <div class="role-card">
+            <div class="role-icon">👨‍🎓</div>
+            <h2>Student</h2>
+            <p class="role-description">Learn new skills through high-quality video courses and connect with job opportunities that match your expertise.</p>
+            <ul class="role-features">
+                <li>Access 100+ courses</li>
+                <li>Earn certificates</li>
+                <li>Get job recommendations</li>
+                <li>Build your portfolio</li>
+                <li>Connect with recruiters</li>
+            </ul>
+            <a href="{% url 'register_student' %}" class="role-btn">Register as Student</a>
+        </div>
+
+        <!-- Job Holder Role -->
+        <div class="role-card">
+            <div class="role-icon">👔</div>
+            <h2>Job Holder</h2>
+            <p class="role-description">Advance your career by learning new skills and discovering job opportunities that help you grow professionally.</p>
+            <ul class="role-features">
+                <li>Professional development</li>
+                <li>Career advancement</li>
+                <li>Job opportunities</li>
+                <li>Network with professionals</li>
+                <li>Upgrade your skills</li>
+            </ul>
+            <a href="{% url 'register_job_holder' %}" class="role-btn">Register as Job Holder</a>
+        </div>
+    </div>
+
+    <div class="already-account">
+        <p>Already have an account?</p>
+        <a href="{% url 'login' %}">Sign in here</a>
+    </div>
+</div>
+{% endblock %}
